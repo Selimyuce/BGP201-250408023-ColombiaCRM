@@ -1,0 +1,82 @@
+# Colombia CRM
+
+Mogan / Gölbaşı şubesi için geliştirilmiş mobil operasyon ve yönetim uygulaması. Görev takibi, vardiya planlaması, stok kontrolü, günlük rutinler, reçete/kural rehberi ve temel performans analizlerini tek uygulamada toplar.
+
+- **Geliştirici:** İsmet Selim Yüce (250408023)
+- **Bölüm:** Bilgisayar Programcılığı - Ostim Teknik Üniversitesi
+- **Teknoloji:** React Native (Expo), TypeScript, Firebase
+
+## Özellikler
+
+### Kimlik Doğrulama ve Yetkilendirme
+- Uygulama içi kayıt (Sign Up) kapalıdır; kullanıcı hesapları yönetici tarafından Firebase Console üzerinden tanımlanır.
+- İki rol bulunur:
+  - `manager` (Mağaza / Vardiya Müdürü): Görev atama/silme, vardiya düzenleme, stok ürünü ekleme/silme, duyuru yayınlama, izin taleplerini onaylama ve Z-Raporu girişi yapabilir.
+  - `barista` (Barista): Görevleri tamamlama, stok miktarlarını güncelleme, vardiya ve analiz ekranlarını görüntüleme, reçete ve kurallara erişme, SKT/zayi kaydı ve izin talebi oluşturabilir.
+- Oturum kalıcılığı `@react-native-async-storage/async-storage` ile sağlanır.
+
+### Görevler (`TasksScreen`, `AddTaskScreen`)
+- OpenWeather API ile Mogan / Gölbaşı hava durumu gösterimi (API anahtarı tanımlı değilse varsayılan değer ile çalışır).
+- Görev veya personel adına göre arama; `Tümü`, `Bekleyen`, `Biten` filtreleri.
+- Görev detay modalı; görev tamamlandığında tamamlayan kişi ve zaman bilgisi Firestore'a kaydedilir.
+
+### Vardiya / Shift (`ShiftsScreen`)
+- 10 kişilik şube kadrosu (`STAFF_LIST`) için haftalık (`Pzt-Paz`) vardiya planı.
+- `Sabah (07:30-16:00)`, `Akşam (14:00-23:00)`, `Full (08:00-22:00)` ve `İzinli` durumları.
+- Haftalık toplam çalışma saati hesabı ve gün bazlı vardiya notları.
+
+### Stok Yönetimi (`StockScreen`)
+- Kategori filtreleme (`Kahve`, `Süt`, `Şurup`, `Ambalaj`, `Diğer`).
+- Kritik sınırın altına düşen ürünler için uyarı bandı.
+- `Share` API ile kritik sipariş listesini WhatsApp veya diğer uygulamalarda paylaşma.
+
+### Operasyon (`OperationsScreen`)
+- **Açılış / Kapanış Rutinleri:** Saat ve personel loglu günlük kontrol listeleri.
+- **SKT ve Zayi Takibi:** Açılış saati bazlı kalan süre takibi (Matcha Konsantre için 24 saat vb.) ve fire kaydı.
+- **Duyuru ve İzin Talepleri:** Yönetici duyuruları ile personel izin/vardiya değişim talepleri.
+- **Kasa / Z-Raporu:** Gün sonu nakit, kart, fark ve vardiya devir notu kayıtları.
+
+### Reçete ve Kurallar (`GuideScreen`)
+- Mağaza içi 7 temel operasyon kuralı.
+- `GÜNCEL REÇETE 17.09.26 REV.pdf` dosyasından aktarılan 4 kategori (`Hot Drinks`, `Ice Drinks`, `Blended`, `Freshes`) altında 79 ürünün kod, ölçü ve hazırlanış adımları.
+
+### Analiz (`AnalyticsScreen`)
+- Genel görev tamamlama oranı, haftalık toplam mesai ve kritik stok sayısı.
+- En çok görev tamamlayan, en fazla mesai yapan ve en çok açılış yapan personel özeti.
+- Personel bazlı açılış, kapanış, full, izin, toplam saat ve görev ilerleme çubukları.
+
+## Kullanılan Teknolojiler
+
+- React Native & Expo (TypeScript)
+- React Navigation (Native Stack, Bottom Tabs)
+- Firebase Authentication (AsyncStorage persistence)
+- Cloud Firestore (`onSnapshot` ile gerçek zamanlı veri senkronizasyonu)
+- OpenWeather REST API
+- `@expo/vector-icons` (Ionicons)
+
+## Proje Yapısı
+
+```text
+src/
+├── constants/
+│   ├── recipes.ts       # 79 ürün reçetesi ve 7 mağaza kuralı
+│   ├── staff.ts         # 10 kişilik Mogan Şubesi kadrosu
+│   └── theme.ts         # Renk, boşluk ve tipografi sabitleri
+├── context/
+│   └── AuthContext.tsx  # Oturum ve rol yönetimi
+├── navigation/
+│   ├── TabNavigator.tsx # 7 sekmeli alt menü
+│   └── types.ts         # Navigasyon tip tanımları
+├── screens/
+│   ├── AddTaskScreen.tsx
+│   ├── AnalyticsScreen.tsx
+│   ├── GuideScreen.tsx
+│   ├── LoginScreen.tsx
+│   ├── OperationsScreen.tsx
+│   ├── ProfileScreen.tsx
+│   ├── ShiftsScreen.tsx
+│   ├── StockScreen.tsx
+│   └── TasksScreen.tsx
+└── services/
+    ├── firebase.ts      # Firebase ve AsyncStorage yapılandırması
+    └── weather.ts       # OpenWeather API servisi

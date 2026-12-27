@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isManager() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'manager';
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isManager();
+    }
+
+    match /tasks/{taskId} {
+      allow read, update: if isSignedIn();
+      allow create, delete: if isManager();
+    }
+
+    match /shifts/{dayId} {
+      allow read: if isSignedIn();
+      allow write: if isManager();
+    }
+
+    match /stock/{itemId} {
+      allow read, update: if isSignedIn();
+      allow create, delete: if isManager();
+    }
+
+    match /checklists/{docId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /skt_records/{docId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /waste_records/{docId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /announcements/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isManager();
+    }
+
+    match /shift_requests/{docId} {
+      allow read, create: if isSignedIn();
+      allow update, delete: if isManager();
+    }
+
+    match /z_reports/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isManager();
+    }
+  }
+}
